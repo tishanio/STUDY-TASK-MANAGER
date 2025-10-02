@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Study Planner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Smart Study Planner</h1>
+      <p class="sub">Organize study tasks, get reminders, and track progress — saved locally.</p>
+    </header>
+
+    <main>
+      <section class="left">
+        <form id="taskForm" class="card">
+          <h2>Add / Edit Task</h2>
+
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" required placeholder="e.g., Read Chapter 4" />
+          </div>
+
+          <div class="field">
+            <label for="subject">Subject</label>
+            <input id="subject" placeholder="e.g., Physics" />
+          </div>
+
+          <div class="field">
+            <label for="deadline">Deadline</label>
+            <input id="deadline" type="datetime-local" />
+          </div>
+
+          <div class="field">
+            <label for="reminder">Reminder (mins before)</label>
+            <input id="reminder" type="number" min="0" placeholder="e.g., 60" />
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes (optional)</label>
+            <textarea id="notes" rows="3" placeholder="Any extra notes..."></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="saveBtn">Add Task</button>
+            <button type="button" id="clearBtn" class="muted">Clear</button>
+          </div>
+
+          <input type="hidden" id="editingId" />
+        </form>
+
+        <div class="card progress">
+          <h2>Progress</h2>
+          <div class="progress-bar" aria-hidden="true">
+            <div id="progressFill"></div>
+          </div>
+          <p id="progressText">0% Completed</p>
+        </div>
+
+        <div class="card legend">
+          <h3>Legend</h3>
+          <div class="legend-row"><span class="dot green"></span> Due in &gt; 3 days</div>
+          <div class="legend-row"><span class="dot orange"></span> Due in 0–3 days</div>
+          <div class="legend-row"><span class="dot red"></span> Overdue</div>
+        </div>
+      </section>
+
+      <section class="right">
+        <div class="toolbar">
+          <div>
+            <label for="viewSelect">View:</label>
+            <select id="viewSelect">
+              <option value="timeline">Timeline</option>
+              <option value="list">List</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterSubj">Filter subject:</label>
+            <input id="filterSubj" placeholder="Type subject or leave blank" />
+          </div>
+        </div>
+
+        <div id="timelineContainer" class="card timeline"></div>
+        <ul id="taskList" class="card task-list"></ul>
+      </section>
+    </main>
+
+    <footer>
+      <small>Built with HTML, CSS & JavaScript • Local Storage</small>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
