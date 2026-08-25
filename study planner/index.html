@@ -1,97 +1,130 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Smart Study Planner</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Study Planner</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>Smart Study Planner</h1>
-      <p class="sub">Organize study tasks, get reminders, and track progress — saved locally.</p>
-    </header>
-
-    <main>
-      <section class="left">
-        <form id="taskForm" class="card">
-          <h2>Add / Edit Task</h2>
-
-          <div class="field">
-            <label for="title">Title</label>
-            <input id="title" required placeholder="e.g., Read Chapter 4" />
-          </div>
-
-          <div class="field">
-            <label for="subject">Subject</label>
-            <input id="subject" placeholder="e.g., Physics" />
-          </div>
-
-          <div class="field">
-            <label for="deadline">Deadline</label>
-            <input id="deadline" type="datetime-local" />
-          </div>
-
-          <div class="field">
-            <label for="reminder">Reminder (mins before)</label>
-            <input id="reminder" type="number" min="0" placeholder="e.g., 60" />
-          </div>
-
-          <div class="field">
-            <label for="notes">Notes (optional)</label>
-            <textarea id="notes" rows="3" placeholder="Any extra notes..."></textarea>
-          </div>
-
-          <div class="actions">
-            <button type="submit" id="saveBtn">Add Task</button>
-            <button type="button" id="clearBtn" class="muted">Clear</button>
-          </div>
-
-          <input type="hidden" id="editingId" />
-        </form>
-
-        <div class="card progress">
-          <h2>Progress</h2>
-          <div class="progress-bar" aria-hidden="true">
-            <div id="progressFill"></div>
-          </div>
-          <p id="progressText">0% Completed</p>
-        </div>
-
-        <div class="card legend">
-          <h3>Legend</h3>
-          <div class="legend-row"><span class="dot green"></span> Due in &gt; 3 days</div>
-          <div class="legend-row"><span class="dot orange"></span> Due in 0–3 days</div>
-          <div class="legend-row"><span class="dot red"></span> Overdue</div>
-        </div>
-      </section>
-
-      <section class="right">
-        <div class="toolbar">
-          <div>
-            <label for="viewSelect">View:</label>
-            <select id="viewSelect">
-              <option value="timeline">Timeline</option>
-              <option value="list">List</option>
-            </select>
-          </div>
-          <div>
-            <label for="filterSubj">Filter subject:</label>
-            <input id="filterSubj" placeholder="Type subject or leave blank" />
-          </div>
-        </div>
-
-        <div id="timelineContainer" class="card timeline"></div>
-        <ul id="taskList" class="card task-list"></ul>
-      </section>
-    </main>
-
-    <footer>
-      <small>Built with HTML, CSS & JavaScript • Local Storage</small>
-    </footer>
+<div id="root"></div>
+<template id="legacy-template">
+<div class="app">
+<header>
+  <div class="header-content">
+    <h1>Study Planner</h1>
+    <div class="header-actions">
+      <button id="exportBtn" class="icon-btn" title="Export">⬇</button>
+      <label class="icon-btn" title="Import">⬆<input type="file" id="importFile" accept=".json" hidden></label>
+      <button id="themeToggle" class="icon-btn" title="Dark mode">◐</button>
+    </div>
   </div>
+</header>
 
-  <script src="script.js"></script>
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="planner">Planner</button>
+  <button class="tab-btn" data-tab="calendar">Calendar</button>
+  <button class="tab-btn" data-tab="stats">Statistics</button>
+  <button class="tab-btn" data-tab="pomodoro">Timer</button>
+</nav>
+
+<div id="tab-planner" class="tab-content active">
+<main>
+  <section class="left">
+    <form id="taskForm" class="card">
+      <h2>Add / Edit Task</h2>
+      <div class="field"><label>Title</label><input id="title" required placeholder="e.g. Read Chapter 4"></div>
+      <div class="field"><label>Subject</label><input id="subject" placeholder="e.g. Physics" list="subjectSuggestions"><datalist id="subjectSuggestions"></datalist></div>
+      <div class="field"><label>Priority</label><select id="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+      <div class="field"><label>Deadline</label><input id="deadline" type="datetime-local"></div>
+      <div class="field"><label>Reminder (mins before)</label><input id="reminder" type="number" min="0" placeholder="60"></div>
+      <div class="field"><label>Recurring</label><select id="recurring"><option value="none">None</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></div>
+      <div class="field"><label>Notes</label><textarea id="notes" rows="3" placeholder="Extra notes..."></textarea></div>
+      <div class="actions"><button type="submit" id="saveBtn">Add Task</button><button type="button" id="clearBtn" class="muted">Clear</button></div>
+      <input type="hidden" id="editingId">
+    </form>
+    <div class="card"><h2>Overall Progress</h2><div class="progress-bar"><div id="progressFill"></div></div><p id="progressText" class="muted-text">0% Completed</p></div>
+    <div class="card"><h2>Subject Progress</h2><div id="subjectProgressList"></div></div>
+    <div class="card legend"><h3>Legend</h3>
+      <div class="legend-row"><span class="dot red"></span>High / Overdue</div>
+      <div class="legend-row"><span class="dot orange"></span>Medium / Due soon</div>
+      <div class="legend-row"><span class="dot green"></span>Low / On time</div>
+    </div>
+  </section>
+  <section class="right">
+    <div class="toolbar">
+      <div><label>View</label><select id="viewSelect"><option value="timeline">Timeline</option><option value="list">List</option></select></div>
+      <div><label>Subject</label><input id="filterSubj" placeholder="Filter..."></div>
+      <div><label>Search</label><input id="searchTasks" placeholder="Search..."></div>
+      <div><label>Sort</label><select id="sortBy"><option value="deadline">Deadline</option><option value="priority">Priority</option><option value="created">Created</option></select></div>
+    </div>
+    <div id="timelineContainer" class="card timeline"></div>
+    <ul id="taskList" class="card task-list"></ul>
+  </section>
+</main>
+</div>
+
+<div id="tab-calendar" class="tab-content">
+  <div class="card">
+    <div class="cal-header">
+      <button id="calPrev" class="muted">←</button>
+      <h2 id="calTitle"></h2>
+      <button id="calNext" class="muted">→</button>
+      <select id="calMode"><option value="month">Month</option><option value="week">Week</option></select>
+    </div>
+    <div id="calGrid"></div>
+    <div id="calDayDetail" class="cal-day-detail"></div>
+  </div>
+</div>
+
+<div id="tab-stats" class="tab-content">
+  <div class="stats-grid">
+    <div class="card stats-summary"><h2>Overview</h2><div class="stat-boxes" id="statBoxes"></div></div>
+    <div class="card"><h2>Study Streak</h2><div class="streak-display" id="streakDisplay"></div></div>
+    <div class="card chart-card"><h2>Completion by Subject</h2><div class="chart-container"><canvas id="completionChart"></canvas></div></div>
+    <div class="card chart-card"><h2>Hours by Subject</h2><div class="chart-container"><canvas id="hoursChart"></canvas></div></div>
+    <div class="card chart-card wide"><h2>Weekly Study Hours</h2><div class="chart-container"><canvas id="weeklyChart"></canvas></div></div>
+    <div class="card"><h2>By Subject</h2><div id="subjectFilterStats" class="subject-filter-chips"></div><div id="subjectStatDetail"></div></div>
+  </div>
+</div>
+
+<div id="tab-pomodoro" class="tab-content">
+  <div class="pomodoro-page">
+    <div class="card pomodoro-main">
+      <h2>Timer</h2>
+      <div class="pom-mode-btns">
+        <button class="pom-mode active" data-mode="custom">Timer</button>
+      </div>
+      <div class="pomodoro-display">
+        <div id="pomodoroTime" class="pomodoro-time">25:00</div>
+        <div id="pomLabel" class="pom-label">Focus Time</div>
+      </div>
+      <div id="customInputs" class="pomodoro-inputs">
+        <div class="field"><label>Hours</label><input id="timerHours" type="number" min="0" max="23" value="0"></div>
+        <div class="field"><label>Minutes</label><input id="timerMinutes" type="number" min="0" max="59" value="0"></div>
+      </div>
+      <div class="pomodoro-controls">
+        <button id="pomodoroStart">▶ Start</button>
+        <button id="pomodoroPause" class="muted">⏸ Pause</button>
+        <button id="pomodoroReset" class="muted">↺ Reset</button>
+      </div>
+      <div class="pomodoro-settings">
+        <label>Sound <input type="checkbox" id="pomodoroSound" checked></label>
+        <label>Task <select id="pomTaskLink"><option value="">— none —</option></select></label>
+      </div>
+      <div class="pom-sessions" id="pomSessions">
+        <span class="pom-dot active"></span><span class="pom-dot"></span><span class="pom-dot"></span><span class="pom-dot"></span>
+      </div>
+    </div>
+    <div class="card"><h2>Session Stats</h2><div class="stat-boxes" id="pomStatsBody"></div></div>
+  </div>
+</div>
+
+<footer><small>Study Planner · <span id="taskCount">0</span> tasks</small></footer>
+</div>
+</template>
+<script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

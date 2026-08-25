@@ -1,0 +1,31 @@
+{
+  "name": "study-task-manager",
+  "version": "1.0.0",
+  "description": "\"# STUDY-TASK-MANAGER\"",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "echo \"No tests configured\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tishanio/STUDY-TASK-MANAGER.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/tishanio/STUDY-TASK-MANAGER/issues"
+  },
+  "homepage": "https://github.com/tishanio/STUDY-TASK-MANAGER#readme",
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "vite": "^7.1.3"
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+dist/
+study planner/dist/
+.DS_Store
